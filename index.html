@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema Multiverso | Ouvidoria Nubank</title>
+<style>
+  :root {
+    --purple: #7B2D8B;
+    --purple-light: #9B4DB0;
+    --purple-dark: #5A1F68;
+    --purple-bg: #F5EDF8;
+    --purple-mid: #E0C4EC;
+    --green: #1a7a3a;
+    --green-light: #e8f5ee;
+    --red: #C0392B;
+    --red-light: #fdecea;
+    --gray: #555;
+    --gray-light: #f4f4f4;
+    --border: #ddd;
+    --white: #fff;
+    --shadow: 0 2px 12px rgba(123,45,139,0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0e8f4; min-height: 100vh; }
+
+  /* HEADER */
+  header {
+    background: var(--purple);
+    color: white;
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo-nu {
+    width: 40px; height: 40px;
+    background: white;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; color: var(--purple); font-size: 18px;
+    flex-shrink: 0;
+  }
+  header h1 { font-size: 1.25rem; font-weight: 700; }
+  header p { font-size: 0.8rem; opacity: 0.85; margin-top: 2px; }
+  .badge {
+    margin-left: auto;
+    background: rgba(255,255,255,0.2);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    border: 1px solid rgba(255,255,255,0.3);
+  }
+
+  /* LAYOUT */
+  .container {
+    max-width: 960px;
+    margin: 28px auto;
+    padding: 0 16px 60px;
+  }
+
+  /* PROGRESS */
+  .progress-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    align-items: center;
+  }
+  .step-dot {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--purple-mid);
+    color: var(--purple-dark);
+    font-size: 0.78rem;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .step-dot.active { background: var(--purple); color: white; transform: scale(1.12); }
+  .step-dot.done { background: var(--green); color: white; }
+  .step-line { flex: 1; height: 3px; background: var(--purple-mid); border-radius: 2px; }
+  .step-line.done { background: var(--green); }
+  .step-label { font-size: 0.7rem; color: var(--purple); font-weight: 600; text-align: center; margin-top: 4px; }
+
+  /* CARDS */
+  .card {
+    background: white;
+    border-radius: 16px;
+    padding: 28px 32px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+    border-top: 4px solid var(--purple);
+    display: none;
+  }
+  .card.active { display: block; animation: slideIn 0.25s ease; }
+  @keyframes slideIn { from { opacity:0; transform: translateY(12px); } to { opacity:1; transform: translateY(0); } }
+  .card-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--purple);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-icon { font-size: 1.3rem; }
+  .card-desc { font-size: 0.85rem; color: var(--gray); margin-bottom: 22px; line-height: 1.5; }
+
+  /* FORM */
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .form-row.single { grid-template-columns: 1fr; }
+  label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--purple-dark);
+    margin-bottom: 6px;
+  }
+  .required::after { content: ' *'; color: var(--red); }
+  select, input[type=text], input[type=url], textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-size: 0.9rem;
+    color: #333;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    background: white;
+    font-family: inherit;
+  }
+  select:focus, input:focus, textarea:focus {
+    outline: none;
+    border-color: var(--purple);
+    box-shadow: 0 0 0 3px rgba(123,45,139,0.12);
+  }
+  textarea { resize: vertical; min-height: 100px; line-height: 1.5; }
+  .field-hint { font-size: 0.75rem; color: #888; margin-top: 4px; }
+
+  /* RADIO GROUP */
+  .radio-group { display: flex; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+  .radio-btn {
+    flex: 1;
+    min-width: 100px;
+    padding: 10px 16px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: center;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--gray);
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .radio-btn:hover { border-color: var(--purple-light); color: var(--purple); background: var(--purple-bg); }
+  .radio-btn.selected-sim { border-color: var(--red); color: var(--red); background: var(--red-light); }
+  .radio-btn.selected-nao { border-color: var(--green); color: var(--green); background: var(--green-light); }
+  .extra-field { display: none; margin-top: 10px; animation: slideIn 0.2s; }
+  .extra-field.show { display: block; }
+
+  /* MOTIVO BUTTONS */
+  .motivo-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .motivo-btn {
+    width: 100%;
+    padding: 11px 16px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--gray);
+    background: white;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.16s;
+    user-select: none;
+    line-height: 1.4;
+  }
+  .motivo-btn:hover {
+    border-color: var(--purple-light);
+    color: var(--purple);
+    background: var(--purple-bg);
+    transform: translateX(3px);
+  }
+  .motivo-btn.selected {
+    border-color: var(--purple);
+    color: var(--purple-dark);
+    background: var(--purple-bg);
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(123,45,139,0.15);
+  }
+  .motivo-btn.selected::before {
+    content: '✓';
+    color: var(--purple);
+    font-weight: 900;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+  .motivo-btn:not(.selected)::before {
+    content: '○';
+    color: #ccc;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+
+  /* CANAL BUTTONS */
+  .canal-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+  .canal-btn {
+    padding: 9px 18px;
+    border: 2px solid var(--border);
+    border-radius: 24px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--gray);
+    background: white;
+    transition: all 0.18s;
+    user-select: none;
+    white-space: nowrap;
+  }
+  .canal-btn:hover {
+    border-color: var(--purple-light);
+    color: var(--purple);
+    background: var(--purple-bg);
+    transform: translateY(-1px);
+  }
+  .canal-btn.selected {
+    border-color: var(--purple);
+    color: white;
+    background: var(--purple);
+    box-shadow: 0 2px 8px rgba(123,45,139,0.28);
+  }
+
+  /* INCIDENTE SEARCH */
+  .incidente-search-wrap { position: relative; margin-bottom: 6px; }
+  .incidente-search-wrap input {
+    padding-left: 36px;
+  }
+  .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #aaa;
+    font-size: 1rem;
+    pointer-events: none;
+  }
+  .incidente-list {
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    max-height: 220px;
+    overflow-y: auto;
+    background: white;
+    display: none;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+  }
+  .incidente-list.open { display: block; }
+  .inc-group-label {
+    padding: 6px 14px 2px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--purple);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background: var(--purple-bg);
+    border-top: 1px solid var(--purple-mid);
+  }
+  .inc-group-label:first-child { border-top: none; }
+  .inc-option {
+    padding: 9px 16px;
+    font-size: 0.88rem;
+    cursor: pointer;
+    color: #333;
+    transition: background 0.12s;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .inc-option:last-child { border-bottom: none; }
+  .inc-option:hover { background: var(--purple-bg); color: var(--purple); }
+  .inc-option.selected { background: var(--purple); color: white; font-weight: 600; }
+  .inc-option.hidden { display: none; }
+  .inc-selected-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--purple-bg);
+    border: 2px solid var(--purple);
+    color: var(--purple-dark);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-top: 6px;
+  }
+  .inc-clear {
+    cursor: pointer;
+    font-size: 1rem;
+    color: var(--purple);
+    font-weight: 900;
+    line-height: 1;
+  }
+  .inc-clear:hover { color: var(--red); }
+
+  /* DECISAO */
+  .decisao-group { display: flex; gap: 12px; }
+  .dec-btn {
+    flex: 1;
+    padding: 14px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    text-align: center;
+    font-size: 0.95rem;
+    font-weight: 700;
+    transition: all 0.2s;
+  }
+  .dec-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+  .dec-aceito { color: var(--green); }
+  .dec-aceito.selected { background: var(--green); color: white; border-color: var(--green); }
+  .dec-negado { color: var(--red); }
+  .dec-negado.selected { background: var(--red); color: white; border-color: var(--red); }
+  .dec-analise { color: var(--purple); }
+  .dec-analise.selected { background: var(--purple); color: white; border-color: var(--purple); }
+
+  /* NAVIGATION */
+  .nav-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 24px;
+    gap: 12px;
+  }
+  .btn {
+    padding: 12px 28px;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-back { background: var(--gray-light); color: var(--gray); }
+  .btn-back:hover { background: #e0e0e0; }
+  .btn-next { background: var(--purple); color: white; }
+  .btn-next:hover { background: var(--purple-dark); transform: translateY(-1px); }
+  .btn-generate {
+    background: linear-gradient(135deg, var(--purple), var(--purple-dark));
+    color: white;
+    padding: 14px 32px;
+    font-size: 1rem;
+    box-shadow: 0 4px 15px rgba(123,45,139,0.3);
+  }
+  .btn-generate:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(123,45,139,0.4); }
+
+  /* OUTPUT */
+  .output-section {
+    background: white;
+    border-radius: 16px;
+    padding: 28px 32px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+    border-top: 4px solid var(--green);
+    display: none;
+  }
+  .output-section.show { display: block; animation: slideIn 0.3s ease; }
+  .output-title { font-size: 1.1rem; font-weight: 700; color: var(--green); margin-bottom: 16px; }
+  .output-box {
+    background: #1e1e2e;
+    color: #e8e8f0;
+    padding: 20px 22px;
+    border-radius: 12px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.85rem;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    position: relative;
+    margin-bottom: 12px;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: var(--purple);
+    color: white;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .copy-btn:hover { background: var(--purple-dark); }
+  .copy-btn.copied { background: var(--green); }
+
+  /* SUMMARY TABLE */
+  .summary-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 0.85rem; }
+  .summary-table td { padding: 8px 12px; border-bottom: 1px solid #eee; }
+  .summary-table td:first-child { font-weight: 600; color: var(--purple-dark); width: 40%; }
+  .summary-table tr:last-child td { border-bottom: none; }
+
+  /* ALERT */
+  .alert {
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 0.83rem;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    line-height: 1.5;
+  }
+  .alert-info { background: var(--purple-bg); border-left: 4px solid var(--purple); color: var(--purple-dark); }
+  .alert-warn { background: #fff8e6; border-left: 4px solid #f0a500; color: #7a5200; }
+
+  /* TABS for output */
+  .output-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+  .out-tab {
+    padding: 8px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.83rem;
+    font-weight: 600;
+    border: 2px solid var(--border);
+    color: var(--gray);
+    background: white;
+    transition: all 0.2s;
+  }
+  .out-tab.active { background: var(--purple); color: white; border-color: var(--purple); }
+  .out-content { display: none; }
+  .out-content.active { display: block; }
+
+  /* COUNTER */
+  .char-counter { font-size: 0.73rem; color: #aaa; text-align: right; margin-top: 3px; }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 20px;
+    color: #aaa;
+    font-size: 0.75rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-nu">Nu</div>
+  <div>
+    <h1>Sistema Multiverso</h1>
+    <p>Assistente de Preenchimento | Ouvidoria – Complaint Solutions</p>
+  </div>
+  <div class="badge">MVP v1.0</div>
+</header>
+
+<div class="container">
+
+  <!-- PROGRESS -->
+  <div style="margin-bottom: 8px;">
+    <div class="progress-bar" id="progressBar">
+      <div class="step-dot active" id="dot1" onclick="goStep(1)">1</div>
+      <div class="step-line" id="line1"></div>
+      <div class="step-dot" id="dot2" onclick="goStep(2)">2</div>
+      <div class="step-line" id="line2"></div>
+      <div class="step-dot" id="dot3" onclick="goStep(3)">3</div>
+      <div class="step-line" id="line3"></div>
+      <div class="step-dot" id="dot4" onclick="goStep(4)">4</div>
+      <div class="step-line" id="line4"></div>
+      <div class="step-dot" id="dot5" onclick="goStep(5)">5</div>
+    </div>
+    <div style="display:flex; justify-content: space-between; padding: 0 4px;">
+      <span class="step-label" style="width:32px">Triagem</span>
+      <span style="flex:1"></span>
+      <span class="step-label" style="width:32px">Motivo</span>
+      <span style="flex:1"></span>
+      <span class="step-label" style="width:32px">Erros</span>
+      <span style="flex:1"></span>
+      <span class="step-label" style="width:32px">Decisão</span>
+      <span style="flex:1"></span>
+      <span class="step-label" style="width:32px">Relato</span>
+    </div>
+  </div>
+
+  <!-- STEP 1: TRIAGEM -->
+  <div class="card active" id="step1">
+    <div class="card-title"><span class="card-icon">📋</span> Etapa 1 — Triagem da Reclamação</div>
+    <p class="card-desc">Informe o canal pelo qual a reclamação chegou e qual foi o incidente identificado no caso.</p>
+
+    <div class="form-row single">
+      <div>
+        <label class="required">Canal da Reclamação</label>
+        <div class="canal-group">
+          <div class="canal-btn" onclick="selectCanal(this, '0800/Ouvidoria')">📞 0800/Ouvidoria</div>
+          <div class="canal-btn" onclick="selectCanal(this, 'C.GOV')">🏛️ C.GOV</div>
+          <div class="canal-btn" onclick="selectCanal(this, 'Procon')">⚖️ Procon</div>
+          <div class="canal-btn" onclick="selectCanal(this, 'RDR-BACEN')">🏦 RDR-BACEN</div>
+          <div class="canal-btn" onclick="selectCanal(this, 'Reclame Aqui')">💬 Reclame Aqui</div>
+          <div class="canal-btn" onclick="selectCanal(this, 'Sensitive/CIO')">🔒 Sensitive/CIO</div>
+          <div class="canal-btn" onclick="selectCanal(this, 'Social')">📱 Social</div>
+        </div>
+        <input type="hidden" id="canal">
+      </div>
+    </div>
+
+    <div class="form-row single">
+      <div>
+        <label class="required">Nº da Reclamação</label>
+        <div class="radio-group">
+          <div class="radio-btn" id="nr1" onclick="selectNr(this, 'Primeira reclamação')">1ª reclamação</div>
+          <div class="radio-btn" id="nr2" onclick="selectNr(this, 'Segunda reclamação')">2ª reclamação</div>
+          <div class="radio-btn" id="nr3" onclick="selectNr(this, 'Terceira reclamação')">3ª reclamação</div>
+          <div class="radio-btn" id="nr4" onclick="selectNr(this, 'Quarta ou + reclamação')">4ª ou + reclamação</div>
+        </div>
+        <input type="hidden" id="nrReclamacao">
+      </div>
+    </div>
+
+    <div class="form-row single">
+      <div>
+        <label class="required">Incidente CSI</label>
+        <div class="incidente-search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="incidenteSearch" placeholder="Digite para filtrar... ex: Scam, ATO, Violence"
+            oninput="filtrarIncidente(this.value)"
+            onfocus="abrirListaIncidente()"
+            autocomplete="off">
+        </div>
+        <div class="incidente-list" id="incidenteList">
+          <div class="inc-group-label">ATO – Account Takeover</div>
+          <div class="inc-option" onclick="selecionarIncidente(this)">ATO Accepted - Acesso Remoto</div>
+          <div class="inc-option" onclick="selecionarIncidente(this)">ATO Accepted - Brasdex Malware</div>
+          <div class="inc-option" onclick="selecionarIncidente(this)">ATO Accepted - Fake Call Center (teve dispositivo invasor)</div>
+          <div class="inc-option" onclick="selecionarIncidente(this)">ATO Accepted - Vulnerabilidade dos Produtos de Segurança</div>
+          <div class="inc-option" onclick="selecionarIncidente(this)">ATO Accepted - Ajuste por Exceção</div>
+          <div class="inc-option" onclick="selecionarIncidente(this)">ATO Denied - Relato Inconsistente</div>
+          <div class="inc-option" onclick="selecionarIncidente(this)">ATO Denied - Acesso Remoto</div>
+          <div class="inc-option" onclick="selecionarIncidente(this)">ATO Denied - Fake Call Center</div>
+          <div class="inc-group-label">CR – Contestação de Reconhecimento</div>
+          <div class="inc-option" onclick="selecionarIncidente(this)">CR Accepted - Relato Consistente</div>
+          <div class="inc-option" onclick="selecionarIncidente(this)">CR Accepted - Ajuste por Exceção</div>
+          <div class="inc-option" onclick="selecionarIncidente(this)">CR Denied - Relato Inconsistente</div>
+          <div class="inc-group-label">Scam – Golpe / Fraude</div>
+          <div class="inc-option" onclick="selecionarIncidente(this)">Scam Accepted - Ajuste por Exceção</div>
+          <div class="inc-option" onclick="selecionarIncidente(this)">Scam Denied - Fake Call Center</div>
+          <div class="inc-option" onclick="selecionarIncidente(this)">Scam Denied - Falso Leilão</div>
+          <div class="inc-option" onclick="selecionarIncidente(this)">Scam Denied - Falso Empréstimo</div>
+          <div class="inc-option" onclick="selecionarIncidente(this)">Scam Denied - Site Falso</div>
+          <div class="inc-option" onclick="selecionarIncidente(this)">Scam Denied - Compra Falsa</div>
+          <div class="inc-option" onclick="selecionarIncidente(this)">Scam Denied - Esquema de Pirâmide</div>
+          <div class="inc-option" onclick="selecionarIncidente(this)">Scam Denied - Redes Sociais</div>
+          <div class="inc-option" onclick="selecionarIncidente(this)">Scam Denied - Boleto Falso</div>
+          <div class="inc-option" onclick="selecionarIncidente(this)">Scam Denied - Engenharia Social</div>
+          <div class="inc-group-label">Violence – Violência</div>
+          <div class="inc-option" onclick="selecionarIncidente(this)">Violence Accepted - Relato Consistente</div>
+          <div class="inc-option" onclick="selecionarIncidente(this)">Violence Accepted - Ajuste por Exceção</div>
+          <div class="inc-option" onclick="selecionarIncidente(this)">Violence Denied - Relato Inconsistente</div>
+          <div class="inc-option" onclick="selecionarIncidente(this)">Violence Denied - Senha Anotada</div>
+          <div class="inc-option" onclick="selecionarIncidente(this)">Violence Denied - CSI Gamer</div>
+          <div class="inc-option" onclick="selecionarIncidente(this)">Violence Denied - Triangulação</div>
+        </div>
+        <div id="incidenteTag" style="display:none" class="inc-selected-tag">
+          <span id="incidenteTagText"></span>
+          <span class="inc-clear" onclick="limparIncidente()" title="Remover">✕</span>
+        </div>
+        <input type="hidden" id="incidente">
+        <div class="field-hint" id="incidenteHint">💡 Digite parte do nome: "scam", "ato denied", "fake", "compra"...</div>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <div></div>
+      <button class="btn btn-next" onclick="nextStep(1)">Próxima etapa →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: MOTIVO -->
+  <div class="card" id="step2">
+    <div class="card-title"><span class="card-icon">🔍</span> Etapa 2 — Motivo da Reclamação</div>
+    <p class="card-desc">Por que o cliente abriu essa reclamação? Selecione a opção mais próxima do relato do cliente.</p>
+
+    <div class="form-row single">
+      <div>
+        <label class="required">Motivo da Abertura da Reclamação</label>
+        <div class="motivo-group">
+          <div class="motivo-btn" onclick="selectMotivo(this, 'Conta bloqueada após CSI aberto')">Conta bloqueada após CSI aberto</div>
+          <div class="motivo-btn" onclick="selectMotivo(this, 'Cliente não consegue acessar a conta depois de um CSI aberto')">Cliente não consegue acessar a conta depois de um CSI aberto</div>
+          <div class="motivo-btn" onclick="selectMotivo(this, 'Cliente não concorda com a negativa de devolução / devolução parcial')">Cliente não concorda com a negativa de devolução / devolução parcial</div>
+          <div class="motivo-btn" onclick="selectMotivo(this, 'Cliente recebeu confirmação de devolução e ajustes não foram aprovados')">Cliente recebeu confirmação de devolução e ajustes não foram aprovados</div>
+          <div class="motivo-btn" onclick="selectMotivo(this, 'Cliente não recebeu posicionamento final')">Cliente não recebeu posicionamento final</div>
+          <div class="motivo-btn" onclick="selectMotivo(this, 'Reclamação como primeiro canal de contato')">Reclamação como primeiro canal de contato</div>
+        </div>
+        <input type="hidden" id="motivo">
+        <div class="field-hint">💡 Se nenhuma opção se encaixar exatamente, escolha a mais próxima e detalhe no Relato Final.</div>
+      </div>
+    </div>
+
+    <div class="form-row single">
+      <div>
+        <label>Cliente abriu reclamação em outros canais?</label>
+        <div class="radio-group">
+          <div class="radio-btn" id="outrosNao" onclick="selectRadio('outros', 'nao')">✓ Não</div>
+          <div class="radio-btn" id="outrosSim" onclick="selectRadio('outros', 'sim')">! Sim</div>
+        </div>
+        <div class="extra-field" id="outrosExtra">
+          <input type="text" id="outrosCanais" placeholder="Quais canais? Ex: Reclame Aqui, Procon">
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-back" onclick="prevStep(2)">← Voltar</button>
+      <button class="btn btn-next" onclick="nextStep(2)">Próxima etapa →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: ERROS -->
+  <div class="card" id="step3">
+    <div class="card-title"><span class="card-icon">⚠️</span> Etapa 3 — Erros de Atendimento</div>
+    <p class="card-desc">Houve falha no atendimento? Identifique se o erro foi da BPO (atendimento externo) ou do Time Interno.</p>
+
+    <div class="form-row single">
+      <div>
+        <label class="required">Houve erro de atendimento da BPO?</label>
+        <div class="radio-group">
+          <div class="radio-btn" id="bpoNao" onclick="selectRadio('bpo', 'nao')">✓ Não</div>
+          <div class="radio-btn" id="bpoSim" onclick="selectRadio('bpo', 'sim')">⚠ Sim</div>
+        </div>
+        <div class="extra-field" id="bpoExtra">
+          <label style="margin-top:8px">Qual foi o erro da BPO?</label>
+          <select id="erroBPO">
+            <option value="">— Selecione o erro —</option>
+            <option>Confirmou devolução de valores para o cliente</option>
+            <option>Encerrou o ticket de email incorretamente</option>
+            <option>Foto aprovada incorretamente (manual selfie / acc recovery)</option>
+            <option>Incidente não foi aberto</option>
+            <option>Incidente aberto com type errada</option>
+            <option>Tom de voz - foi rude com o cliente</option>
+            <option>Transações erradas selecionadas</option>
+            <option>Transações não foram selecionadas</option>
+            <option>Suspeita de fraude interna (BPO)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-row single" style="margin-top:8px">
+      <div>
+        <label class="required">Houve erro de atendimento do Time Interno?</label>
+        <div class="radio-group">
+          <div class="radio-btn" id="tiNao" onclick="selectRadio('ti', 'nao')">✓ Não</div>
+          <div class="radio-btn" id="tiSim" onclick="selectRadio('ti', 'sim')">⚠ Sim</div>
+        </div>
+        <div class="extra-field" id="tiExtra">
+          <label style="margin-top:8px">Qual foi o erro do Time Interno?</label>
+          <select id="erroTI">
+            <option value="">— Selecione o erro —</option>
+            <option>Ajuste feito parcialmente / Ajuste não solicitado</option>
+            <option>Analista não colocou decisão final da análise</option>
+            <option>Bloqueio de ATO permaneceu na conta</option>
+            <option>Boletim de Ocorrência não solicitado</option>
+            <option>Boletim enviado mas time interno não continuou a análise</option>
+            <option>Cancelamento do empréstimo não foi solicitado</option>
+            <option>Carta de Compromisso não enviada / IF não notificada</option>
+            <option>Caso deveria ter sido aceito</option>
+            <option>Caso deveria ter sido negado</option>
+            <option>Conta não deveria ter sido desbloqueada</option>
+            <option>Conta permaneceu bloqueada</option>
+            <option>Demoramos mais de 02 dias para aprovar o ajuste</option>
+            <option>Demoramos mais de 04 dias para analisar o caso</option>
+            <option>MED cancelado incorretamente</option>
+            <option>Não se atentou aos eventos do amplitude</option>
+            <option>Time de LO/TC não notificado</option>
+            <option>Transação não selecionada (MED não foi aberto)</option>
+            <option>Transferência incorreta para Chargeback</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-back" onclick="prevStep(3)">← Voltar</button>
+      <button class="btn btn-next" onclick="nextStep(3)">Próxima etapa →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: DECISÃO -->
+  <div class="card" id="step4">
+    <div class="card-title"><span class="card-icon">⚖️</span> Etapa 4 — Decisão Ombudsman</div>
+    <p class="card-desc">Qual foi a decisão final da Ouvidoria para este caso?</p>
+
+    <div class="form-row single">
+      <div>
+        <label class="required">Decisão</label>
+        <div class="decisao-group">
+          <div class="dec-btn dec-aceito" id="decAceito" onclick="selectDecisao('ACEITO')">
+            ✅ ACEITO
+            <div style="font-size:0.73rem; font-weight:400; margin-top:4px;">Devolução aprovada</div>
+          </div>
+          <div class="dec-btn dec-negado" id="decNegado" onclick="selectDecisao('NEGADO')">
+            ❌ NEGADO
+            <div style="font-size:0.73rem; font-weight:400; margin-top:4px;">Solicitação negada</div>
+          </div>
+          <div class="dec-btn dec-analise" id="decAnalise" onclick="selectDecisao('EM ANÁLISE')">
+            🔄 EM ANÁLISE
+            <div style="font-size:0.73rem; font-weight:400; margin-top:4px;">Ainda em tratativa</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-row single" style="margin-top: 16px">
+      <div>
+        <label>Observações Adicionais (opcional)</label>
+        <textarea id="obsAdicionais" placeholder="Ex: catado em caráter de exceção | Ajuste realizado em fatura em 09/04/2026 | Ajustado reason para..."></textarea>
+        <div class="field-hint">Use esse campo para informações complementares sobre a decisão que devem aparecer no Pelucio.</div>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-back" onclick="prevStep(4)">← Voltar</button>
+      <button class="btn btn-next" onclick="nextStep(4)">Próxima etapa →</button>
+    </div>
+  </div>
+
+  <!-- STEP 5: RELATO FINAL -->
+  <div class="card" id="step5">
+    <div class="card-title"><span class="card-icon">📝</span> Etapa 5 — Relato Final e Ticket</div>
+    <p class="card-desc">Descreva o caso com os detalhes técnicos: serial do dispositivo, valores envolvidos e o que foi verificado na análise.</p>
+
+    <div class="alert alert-info">
+      💡 <div><strong>Dica de ouro:</strong> Um bom relato contém: o que o cliente relatou + o que você verificou na análise (serial, eventos de risco, MED) + a decisão justificada. Exemplo abaixo no campo.</div>
+    </div>
+
+    <div class="form-row single">
+      <div>
+        <label class="required">Relato Final</label>
+        <textarea id="relato" rows="5" placeholder="O cliente relata que foi vítima de golpe e fez uma transferência de R$ XX,XX via Pix. Foi verificado que a transação partiu do Serial: XXXXXXXXX, sem tentativa de uso por terceiros, sem eventos de risco. Foi aberta contestação para recuperação, mas o retorno do MED foi negativo." oninput="updateCounter('relato','relCharCount')"></textarea>
+        <div class="char-counter" id="relCharCount">0 caracteres</div>
+      </div>
+    </div>
+
+    <div class="form-row single">
+      <div>
+        <label class="required">TKT Cliente (link do ticket Zendesk)</label>
+        <input type="url" id="tktCliente" placeholder="https://nubank.zendesk.com/agent/tickets/XXXXXXXXX">
+        <div class="field-hint">Cole aqui a URL completa do ticket do cliente no Zendesk.</div>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-back" onclick="prevStep(5)">← Voltar</button>
+      <button class="btn btn-generate" onclick="generateOutput()">⚡ Gerar Preenchimento Completo</button>
+    </div>
+  </div>
+
+  <!-- OUTPUT -->
+  <div class="output-section" id="outputSection">
+    <div class="output-title">✅ Preenchimento Gerado com Sucesso!</div>
+
+    <div class="alert alert-warn">
+      👁️ <div><strong>Ação necessária:</strong> Revise o conteúdo abaixo antes de copiar. Você é responsável pela validação final do registro.</div>
+    </div>
+
+    <div class="output-tabs">
+      <div class="out-tab active" onclick="switchTab('pelucio')">📋 Texto para o Pelucio</div>
+      <div class="out-tab" onclick="switchTab('resumo')">📊 Resumo do Caso</div>
+    </div>
+
+    <div class="out-content active" id="tabPelucio">
+      <div class="output-box" id="outputPelucio">
+        <button class="copy-btn" onclick="copyOutput('outputPelucio', this)">📋 Copiar</button>
+        <span id="pelucioText"></span>
+      </div>
+      <div class="field-hint" style="margin-bottom: 12px;">👆 Clique em "Copiar" e cole no campo de comentário do Pelucio (Zendesk).</div>
+    </div>
+
+    <div class="out-content" id="tabResumo">
+      <table class="summary-table" id="summaryTable"></table>
+    </div>
+
+    <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:16px;">
+      <button class="btn btn-next" onclick="saveLog()" style="background: var(--green);">💾 Salvar no Histórico</button>
+      <button class="btn btn-back" onclick="resetForm()">🔄 Novo Caso</button>
+    </div>
+  </div>
+
+  <!-- HISTÓRICO -->
+  <div id="historicoSection" style="display:none;">
+    <div class="card active" style="border-top-color: #1a5276;">
+      <div class="card-title" style="color: #1a5276;"><span class="card-icon">📚</span> Histórico de Casos (Sessão Atual)</div>
+      <div id="historicoContent"></div>
+    </div>
+  </div>
+
+</div>
+
+<footer>Sistema Multiverso | Nubank Ouvidoria | MVP v1.0 — Abril 2026<br>
+Desenvolvido com Claude AI para a equipe de Complaint Solutions</footer>
+
+<script>
+// ===================== STATE =====================
+let currentStep = 1;
+const totalSteps = 5;
+const state = {
+  canal: '', incidente: '', nrReclamacao: '', motivo: '',
+  outros: 'nao', outrosCanais: '',
+  bpo: 'nao', erroBPO: '',
+  ti: 'nao', erroTI: '',
+  decisao: '', obsAdicionais: '',
+  relato: '', tktCliente: ''
+};
+let caseLog = [];
+
+// ===================== STEP NAVIGATION =====================
+function nextStep(from) {
+  if (!validateStep(from)) return;
+  collectStep(from);
+  if (from < totalSteps) {
+    setStep(from + 1);
+  }
+}
+function prevStep(from) {
+  if (from > 1) setStep(from - 1);
+}
+function goStep(n) {
+  if (n <= currentStep) setStep(n);
+}
+function setStep(n) {
+  document.getElementById('step' + currentStep).classList.remove('active');
+  document.getElementById('dot' + currentStep).classList.remove('active');
+  if (currentStep < n) {
+    document.getElementById('dot' + currentStep).classList.add('done');
+    for (let i = currentStep; i < n && i < totalSteps; i++) {
+      const line = document.getElementById('line' + i);
+      if (line) line.classList.add('done');
+    }
+  }
+  currentStep = n;
+  document.getElementById('step' + currentStep).classList.add('active');
+  document.getElementById('dot' + currentStep).classList.add('active');
+  document.getElementById('dot' + currentStep).classList.remove('done');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ===================== CANAL BUTTONS =====================
+function selectCanal(el, valor) {
+  document.querySelectorAll('.canal-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('canal').value = valor;
+}
+
+// ===================== MOTIVO BUTTONS =====================
+function selectMotivo(el, valor) {
+  document.querySelectorAll('.motivo-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('motivo').value = valor;
+}
+
+// ===================== NR RECLAMACAO BUTTONS =====================
+function selectNr(el, valor) {
+  document.querySelectorAll('#step1 .radio-btn').forEach(b => {
+    b.classList.remove('selected-sim','selected-nao');
+  });
+  el.classList.add('selected-nao'); // reutiliza estilo verde
+  document.getElementById('nrReclamacao').value = valor;
+}
+
+// ===================== INCIDENTE SEARCH =====================
+function abrirListaIncidente() {
+  document.getElementById('incidenteList').classList.add('open');
+  document.getElementById('incidenteHint').style.display = 'none';
+}
+
+function filtrarIncidente(termo) {
+  const lista = document.getElementById('incidenteList');
+  lista.classList.add('open');
+  const t = termo.toLowerCase().trim();
+  const opcoes = lista.querySelectorAll('.inc-option');
+  const grupos = lista.querySelectorAll('.inc-group-label');
+
+  opcoes.forEach(op => {
+    const visivel = op.textContent.toLowerCase().includes(t);
+    op.classList.toggle('hidden', !visivel);
+  });
+
+  // Esconde rótulo do grupo se todos os itens do grupo estiverem ocultos
+  grupos.forEach(grupo => {
+    let proximo = grupo.nextElementSibling;
+    let todosOcultos = true;
+    while (proximo && !proximo.classList.contains('inc-group-label')) {
+      if (!proximo.classList.contains('hidden')) { todosOcultos = false; break; }
+      proximo = proximo.nextElementSibling;
+    }
+    grupo.style.display = todosOcultos ? 'none' : '';
+  });
+}
+
+function selecionarIncidente(el) {
+  const valor = el.textContent.trim();
+  document.querySelectorAll('.inc-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('incidente').value = valor;
+  document.getElementById('incidenteSearch').value = '';
+  document.getElementById('incidenteList').classList.remove('open');
+  document.getElementById('incidenteTagText').textContent = valor;
+  document.getElementById('incidenteTag').style.display = 'inline-flex';
+  document.getElementById('incidenteHint').style.display = 'none';
+}
+
+function limparIncidente() {
+  document.getElementById('incidente').value = '';
+  document.getElementById('incidenteSearch').value = '';
+  document.getElementById('incidenteTag').style.display = 'none';
+  document.getElementById('incidenteHint').style.display = '';
+  document.querySelectorAll('.inc-option').forEach(o => o.classList.remove('selected','hidden'));
+  document.querySelectorAll('.inc-group-label').forEach(g => g.style.display = '');
+}
+
+// Fecha lista ao clicar fora
+document.addEventListener('click', function(e) {
+  const wrap = document.querySelector('.incidente-search-wrap');
+  const lista = document.getElementById('incidenteList');
+  if (wrap && lista && !wrap.contains(e.target) && !lista.contains(e.target)) {
+    lista.classList.remove('open');
+  }
+});
+
+// ===================== VALIDATION =====================
+function validateStep(step) {
+  if (step === 1) {
+    if (!document.getElementById('canal').value) return alert('⚠️ Selecione o Canal da Reclamação.');
+    if (!document.getElementById('incidente').value) return alert('⚠️ Selecione o Incidente CSI.');
+    if (!document.getElementById('nrReclamacao').value) return alert('⚠️ Selecione o Nº da Reclamação.');
+    return true;
+  }
+  if (step === 2) {
+    if (!document.getElementById('motivo').value) return alert('⚠️ Selecione o Motivo da Abertura.');
+    return true;
+  }
+  if (step === 3) {
+    if (!state.bpo) return alert('⚠️ Informe se houve erro da BPO.');
+    if (state.bpo === 'sim' && !document.getElementById('erroBPO').value) return alert('⚠️ Selecione o tipo de erro da BPO.');
+    if (!state.ti) return alert('⚠️ Informe se houve erro do Time Interno.');
+    if (state.ti === 'sim' && !document.getElementById('erroTI').value) return alert('⚠️ Selecione o tipo de erro do Time Interno.');
+    return true;
+  }
+  if (step === 4) {
+    if (!state.decisao) return alert('⚠️ Selecione a Decisão Ombudsman.');
+    return true;
+  }
+  if (step === 5) {
+    if (!document.getElementById('relato').value.trim()) return alert('⚠️ Preencha o Relato Final.');
+    if (!document.getElementById('tktCliente').value.trim()) return alert('⚠️ Informe o link do TKT Cliente.');
+    return true;
+  }
+  return true;
+}
+
+function collectStep(step) {
+  if (step === 1) {
+    state.canal = document.getElementById('canal').value;
+    state.incidente = document.getElementById('incidente').value;
+    state.nrReclamacao = document.getElementById('nrReclamacao').value;
+  }
+  if (step === 2) {
+    state.motivo = document.getElementById('motivo').value;
+    state.outrosCanais = document.getElementById('outrosCanais').value;
+  }
+  if (step === 3) {
+    state.erroBPO = state.bpo === 'sim' ? document.getElementById('erroBPO').value : '';
+    state.erroTI = state.ti === 'sim' ? document.getElementById('erroTI').value : '';
+  }
+  if (step === 4) {
+    state.obsAdicionais = document.getElementById('obsAdicionais').value.trim();
+  }
+  if (step === 5) {
+    state.relato = document.getElementById('relato').value.trim();
+    state.tktCliente = document.getElementById('tktCliente').value.trim();
+  }
+}
+
+// ===================== RADIO / DECISION =====================
+function selectRadio(field, val) {
+  state[field] = val;
+  const simBtn = document.getElementById(field + 'Sim');
+  const naoBtn = document.getElementById(field + 'Nao');
+  const extra = document.getElementById(field + 'Extra');
+  simBtn.className = 'radio-btn' + (val === 'sim' ? ' selected-sim' : '');
+  naoBtn.className = 'radio-btn' + (val === 'nao' ? ' selected-nao' : '');
+  if (extra) extra.classList.toggle('show', val === 'sim');
+}
+
+function selectDecisao(dec) {
+  state.decisao = dec;
+  ['Aceito','Negado','Analise'].forEach(d => {
+    document.getElementById('dec' + d).classList.remove('selected');
+  });
+  const map = { 'ACEITO': 'Aceito', 'NEGADO': 'Negado', 'EM ANÁLISE': 'Analise' };
+  if (map[dec]) document.getElementById('dec' + map[dec]).classList.add('selected');
+}
+
+// ===================== GENERATE OUTPUT =====================
+function generateOutput() {
+  if (!validateStep(5)) return;
+  collectStep(5);
+
+  const bpoVal = state.bpo === 'sim' ? (state.erroBPO || 'Sim') : 'Não';
+  const tiVal = state.ti === 'sim' ? (state.erroTI || 'Sim') : 'Não';
+
+  let pelucioText = `[#OMBUDSMAN_TEAM] Canal da Reclamação: ${state.canal} |\nIncidente: ${state.incidente} |\n Quant. de reclamações: ${state.nrReclamacao} |\n Motivo da abertura da reclamação: ${state.motivo} |\n Houve erro de atendimento da BPO? ${bpoVal} |\n Houve erro de atendimento do Time Interno? ${tiVal} |\n${state.decisao}\n Relato final: ${state.relato} | TKT CLIENTE: ${state.tktCliente} |`;
+
+  if (state.obsAdicionais) {
+    pelucioText += `\n${state.obsAdicionais}`;
+  }
+
+  document.getElementById('pelucioText').textContent = pelucioText;
+
+  // Summary table
+  const rows = [
+    ['Canal', state.canal],
+    ['Incidente CSI', state.incidente],
+    ['Nº Reclamação', state.nrReclamacao],
+    ['Motivo', state.motivo],
+    ['Erro BPO', bpoVal],
+    ['Erro Time Interno', tiVal],
+    ['Decisão', state.decisao],
+    ['TKT Cliente', state.tktCliente],
+  ];
+  if (state.outrosCanais) rows.push(['Outros canais', state.outrosCanais]);
+  document.getElementById('summaryTable').innerHTML = rows.map(([k,v]) =>
+    `<tr><td>${k}</td><td>${v || '—'}</td></tr>`
+  ).join('');
+
+  document.getElementById('outputSection').classList.add('show');
+  document.getElementById('outputSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ===================== TABS =====================
+function switchTab(tab) {
+  document.querySelectorAll('.out-tab').forEach((t,i) => t.classList.toggle('active', (i===0 && tab==='pelucio') || (i===1 && tab==='resumo')));
+  document.getElementById('tabPelucio').classList.toggle('active', tab === 'pelucio');
+  document.getElementById('tabResumo').classList.toggle('active', tab === 'resumo');
+}
+
+// ===================== COPY =====================
+function copyOutput(id, btn) {
+  const text = document.getElementById(id === 'outputPelucio' ? 'pelucioText' : id).textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✅ Copiado!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '📋 Copiar'; btn.classList.remove('copied'); }, 2500);
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    btn.textContent = '✅ Copiado!';
+    setTimeout(() => btn.textContent = '📋 Copiar', 2500);
+  });
+}
+
+// ===================== SAVE LOG =====================
+function saveLog() {
+  const now = new Date().toLocaleString('pt-BR');
+  caseLog.push({ ...state, timestamp: now, id: caseLog.length + 1 });
+
+  const sec = document.getElementById('historicoSection');
+  const content = document.getElementById('historicoContent');
+  sec.style.display = 'block';
+
+  content.innerHTML = caseLog.map(c => `
+    <div style="border:1px solid #eee; border-radius:10px; padding:14px 16px; margin-bottom:10px; background:#fafafa;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="color:var(--purple)">Caso #${c.id} — ${c.incidente}</strong>
+        <span style="font-size:0.75rem; color:#aaa">${c.timestamp}</span>
+      </div>
+      <div style="font-size:0.82rem; color:#555; margin-top:6px;">${c.canal} | ${c.nrReclamacao} | Decisão: <strong style="color:${c.decisao==='ACEITO'?'var(--green)':c.decisao==='NEGADO'?'var(--red)':'var(--purple)'}">${c.decisao}</strong></div>
+      <div style="font-size:0.8rem; color:#888; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${c.relato.substring(0,100)}...</div>
+    </div>
+  `).join('');
+
+  sec.scrollIntoView({ behavior: 'smooth' });
+  alert(`✅ Caso #${caseLog.length} salvo no histórico da sessão!\n\n⚠️ Atenção: o histórico é apagado ao fechar o navegador. Para registro permanente, exporte os dados.`);
+}
+
+// ===================== RESET =====================
+function resetForm() {
+  if (!confirm('Iniciar um novo caso? Os dados atuais serão descartados.')) return;
+  Object.keys(state).forEach(k => state[k] = k === 'bpo' || k === 'ti' || k === 'outros' ? 'nao' : '');
+  document.querySelectorAll('select').forEach(s => s.selectedIndex = 0);
+  document.querySelectorAll('input[type=text], input[type=url], input[type=hidden], textarea').forEach(i => i.value = '');
+  // Reset canal buttons
+  document.querySelectorAll('.canal-btn').forEach(b => b.classList.remove('selected'));
+  // Reset motivo buttons
+  document.querySelectorAll('.motivo-btn').forEach(b => b.classList.remove('selected'));
+  // Reset nr reclamacao buttons
+  document.querySelectorAll('#step1 .radio-btn').forEach(b => b.classList.remove('selected-sim','selected-nao'));
+  // Reset incidente search
+  limparIncidente();
+  document.querySelectorAll('.radio-btn').forEach(b => b.className = 'radio-btn');
+  document.querySelectorAll('.extra-field').forEach(e => e.classList.remove('show'));
+  document.querySelectorAll('.dec-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('outputSection').classList.remove('show');
+  document.querySelectorAll('.step-dot').forEach((d, i) => {
+    d.classList.remove('active', 'done');
+    if (i === 0) d.classList.add('active');
+  });
+  document.querySelectorAll('.step-line').forEach(l => l.classList.remove('done'));
+  for (let i = 1; i <= totalSteps; i++) {
+    const el = document.getElementById('step' + i);
+    if (el) el.classList.toggle('active', i === 1);
+  }
+  currentStep = 1;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ===================== CHAR COUNTER =====================
+function updateCounter(inputId, counterId) {
+  const len = document.getElementById(inputId).value.length;
+  document.getElementById(counterId).textContent = len + ' caracteres';
+}
+</script>
+</body>
+</html>
